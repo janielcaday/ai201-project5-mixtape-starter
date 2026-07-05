@@ -1,5 +1,14 @@
 # MixTape Starter - Codebase Map
 
+## AI Usage
+
+I used an AI assistant (Claude Code) throughout this project as a reading and tracing partner, not as a bug-finder. Specifically:
+
+- **Codebase orientation.** I had the AI summarize each `services/*.py` file — "what is this module responsible for, what are its functions" — to build the mental model faster than reading cold. I verified every summary against the source myself before trusting it.
+- **Targeted concept questions.** Once I had narrowed a bug to a specific line, I asked focused questions like "what does Python's `datetime.weekday()` return for Sunday?" (answer: `6`) and "does a SQL `JOIN` against a one-to-many association table multiply result rows?" (answer: yes — one row per match). These confirmed diagnoses I had already formed by reading the code.
+- **Where I verified myself / AI was incomplete.** I did not let the AI declare root causes. For every bug I reproduced the behavior first (running the existing pytest suite and the seed data), read the relevant function top-down from its route, and only then formed a hypothesis. The test suite (`3 failed, 10 passed` at baseline) was my ground truth, not the AI's claims. For Issue #2 and #4 there are no failing tests, so I reasoned from the seed-data comments and the existing working code path (`add_to_playlist`) rather than any AI assertion.
+
+
 ## Codebase Map
 - `app.py` - Flask app factory. Builds the app, hooks up database (SQLite by default), registers all route blueprints (songs, playlists, users, feed), creates DB tables on startup. 
 - `models.py` - Defines database tables (User, Song, Tag, Playlist, Rating, ListeningEvent, Notification) plus the many-to-many link tables for friendships, song tags, and playlist songs. Each model has a `to_dict()` for turning it into JSON. This is the single source of truth for what data looks like.
